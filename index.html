@@ -1,189 +1,232 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Digital IC Trainer Kit</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital IC Trainer Kit Simulator</title>
 <style>
+:root{--case:#c58b43;--case-dark:#80551f;--board:#168348;--board-dark:#07552c;--ink:#f8f5e9}
 *{box-sizing:border-box}
-body{margin:0;background:#d9cbb0;font:14px system-ui,sans-serif;color:#222;padding:12px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:1150px;margin:0 auto 10px}
-.bar select,.bar button,.bar button:hover,.hint{font-size:12px;color:#4a3a1e;flex:1;min-width:240px}
-.box{max-width:1150px;margin:auto;background:#d8a967;padding:16px;border-radius:6px;border:3px solid #a8742e;box-shadow:0 4px 14px #0004}
-#board{position:relative;background:#1f8f4a;background-image:radial-gradient(#0003 1px,transparent 1px);background-size:9px 9px;border:3px solid #0d5a2b;padding:12px;border-radius:3px;color:#fff}
-.sec{border:1.5px solid #fff9;border-radius:3px;padding:8px;margin-bottom:10px}
-.sec>h4{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.5px}
-.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
-.cell{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;min-width:44px}
-.jk{display:inline-block;width:17px;height:17px;border-radius:50%;background:radial-gradient(#111 30%,#c9a227 35%,#8a6d10 70%);border:2px solid #ddd;cursor:crosshair}
-.jk.sel{outline:3px solid #ff0;outline-offset:1px}
-.jk:hover{border-color:#ff0}
-.rail{display:flex;gap:26px;align-items:center;font-size:11px;margin:2px 0 8px}
-.rail .jk.v{background:radial-gradient(#400 30%,#e33 40%,#900 75%)}
-.rail .jk.g{background:radial-gradient(#000 30%,#444 40%,#111 75%)}
-#ics{display:flex;flex-wrap:wrap;gap:12px}
-.ic{background:#157a3c;border:1.5px solid #fff9;border-radius:3px;padding:6px 8px;position:relative}
-.ic .rw{display:flex;gap:7px}
-.ic .pin{display:flex;flex-direction:column;align-items:center;font-size:9px;width:20px;gap:1px}
-.chip{background:#222;border-radius:3px;margin:4px 0;height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font:700 15px ui-monospace,monospace;color:#eee;letter-spacing:1px}
-.chip small{font:600 10px system-ui;color:#9c9}
-.ic .x{position:absolute;top:-8px;right:-8px;width:18px;height:18px;border-radius:50%;border:0;background:#c22;color:#fff;font-size:11px;cursor:pointer;line-height:1}
-.led{width:20px;height:20px;border-radius:50%;background:#511;border:2px solid #ccc;transition:.08s}
-.led.on{background:#f33;box-shadow:0 0 6px 3px #f55,0 0 18px 8px #f336;border-color:#fff}
-.sw{width:22px;height:34px;border-radius:4px;background:#333;border:2px solid #ccc;position:relative;cursor:pointer;padding:0}
-.sw::after{content:"";position:absolute;left:2px;right:2px;height:13px;background:#eee;border-radius:2px;top:2px;transition:.1s}
-.sw.on::after{top:15px;background:#7f7}
-.btnred{width:50px;height:50px;border-radius:50%;background:radial-gradient(#f55,#b00);border:3px solid #600;cursor:pointer;box-shadow:0 3px 0 #500}
-.btnred:active{transform:translateY(2px);box-shadow:0 1px 0 #500}
-.pb{display:flex;gap:4px}.pb b{width:20px;height:20px;border-radius:50%;background:#333;font-size:10px;display:grid;place-items:center}
-.pb b.h.on{background:#f33;box-shadow:0 0 8px #f55}.pb b.l.on{background:#3c6;box-shadow:0 0 8px #3f6}
-.nm{width:54px;font:11px system-ui;text-align:center;background:#0d5a2b;color:#fff;border:1px dashed #fff8;border-radius:3px;padding:2px}
-.nm:focus{outline:2px solid #ff0;background:#fff;color:#000}
-svg#w{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
-</style></head><body>
-
-<div class="bar">
- <select id="type">
-  <option value="7400">7400</option><option value="7402">7402</option><option value="7408">7408</option>
-  <option value="7432">7432</option><option value="7486">7486</option><option value="7404">7404</option>
- </select>
- <button id="add">+ Add IC</button>
- <button id="undo">Undo wire</button>
- <button id="clr">Clear all wires</button>
- <span class="hint">Click one hole, then another, to add a wire (unlimited). Double-click a wire to delete it.
- Remember to wire VCC to pin 14 and GND to pin 7 of every IC.</span>
-  <button id="infoToggle" type="button" aria-expanded="false">IC gate reference</button>
+body{margin:0;padding:16px;background:#d9cbb0;color:#29251d;font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+.toolbar{max-width:1240px;margin:0 auto 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbar select,.toolbar button,.toolbar .help{font:inherit}
+button,select{border:1px solid #8c682e;border-radius:5px;padding:8px 11px;background:#fff8e9;color:#382a17;cursor:pointer}
+button:hover{background:#f5e2bd}button:focus-visible,select:focus-visible,input:focus-visible,.jack:focus-visible{outline:3px solid #ffe66b;outline-offset:2px}
+button.primary{background:#68451f;color:white;border-color:#503014}
+.help{flex:1;min-width:260px;font-size:12px;color:#4c3a20}
+.reference{max-width:1240px;margin:0 auto 12px;padding:12px;background:#fff8e9;border:2px solid #a8742e;border-radius:7px}
+.reference[hidden]{display:none}.reference h2{font-size:15px;margin:0 0 8px}.refgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}
+.refitem{padding:7px 9px;background:#f2e4c8;border-radius:4px}
+.case{max-width:1240px;margin:auto;padding:15px;background:linear-gradient(145deg,#e0b875,#b77b32);border:4px solid var(--case-dark);border-radius:9px;box-shadow:0 7px 18px #0004}
+.board{position:relative;isolation:isolate;min-height:680px;padding:13px;background-color:var(--board);background-image:radial-gradient(#064c2b55 1px,transparent 1px);background-size:10px 10px;border:4px solid var(--board-dark);border-radius:4px;color:var(--ink);overflow:hidden}
+.section{position:relative;z-index:2;border:1px solid #ffffffa8;border-radius:4px;padding:9px;margin-bottom:11px;background:#075b2b20}
+.section h3{font-size:11px;letter-spacing:.8px;margin:0 0 9px;color:#fff;font-weight:750}
+.parts{display:flex;align-items:flex-end;flex-wrap:wrap;gap:15px}
+.cell{min-width:43px;display:flex;align-items:center;flex-direction:column;gap:4px;font-size:11px}
+.jack{display:inline-block;flex:none;width:17px;height:17px;border-radius:50%;border:2px solid #eee;background:radial-gradient(circle at 35% 30%,#161616 0 28%,#b5a15d 32% 56%,#4e431d 68%);cursor:crosshair;position:relative;z-index:7}
+.jack:hover{border-color:#ffe66b;transform:scale(1.08)}
+.jack.selected{outline:3px solid #ffe66b;outline-offset:2px}
+.jack.vcc{background:radial-gradient(circle at 35% 30%,#500 0 28%,#f44 38% 60%,#800 70%)}
+.jack.gnd{background:radial-gradient(circle at 35% 30%,#000 0 28%,#555 38% 60%,#111 70%)}
+.rail{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin:5px 2px 11px;font-size:11px}
+.rail strong{min-width:35px}
+.ic-area{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;min-height:85px}
+.ic{position:relative;background:#126c38;border:1px solid #ffffffa8;border-radius:4px;padding:8px 9px 7px;box-shadow:0 2px 4px #003c1b66}
+.icrows{display:flex;justify-content:space-between;gap:9px}
+.pin{display:flex;align-items:center;flex-direction:column;gap:2px;min-width:20px;font-size:9px}
+.chip{height:31px;margin:5px 0;background:linear-gradient(#292929,#101010);border:1px solid #555;border-radius:3px;display:flex;align-items:center;justify-content:space-between;padding:0 9px;color:#eee;font:700 14px ui-monospace,monospace;letter-spacing:.5px}
+.chip small{font:10px system-ui;color:#a8d6ad}
+.remove{position:absolute;right:-8px;top:-8px;width:21px;height:21px;padding:0;border:1px solid #fff;background:#a91e1e;color:white;border-radius:50%;font-weight:bold;line-height:18px}
+.led{width:20px;height:20px;border-radius:50%;background:radial-gradient(#4b2525,#190909);border:2px solid #ddd;box-shadow:inset 0 1px 3px #000;transition:.1s}
+.led.on{background:radial-gradient(#ffb2a0 0 15%,#ff3020 45%,#a00000);box-shadow:0 0 7px 3px #ff514e,0 0 18px 7px #ff342f66;border-color:#fff}
+.name{width:54px;max-width:70px;text-align:center;font:11px system-ui;padding:2px;border:1px dashed #ffffff9c;border-radius:3px;background:#075b2b;color:#fff}
+.name:focus{background:#fff;color:#111}
+.switch{width:24px;height:37px;padding:0;position:relative;background:#292929;border:2px solid #ddd;border-radius:5px;box-shadow:inset 0 0 3px #000}
+.switch:after{content:"";position:absolute;left:3px;right:3px;top:3px;height:14px;border-radius:3px;background:linear-gradient(#fff,#aaa);transition:.12s}
+.switch.on:after{top:17px;background:linear-gradient(#caffca,#4bba55)}
+.toolrow{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap;position:relative;z-index:2}
+.toolrow .section{margin:0}
+.pulser{width:49px;height:49px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ff8b8b,#e11b1b 48%,#790000);border:4px solid #5e1010;box-shadow:0 4px 0 #4c1111;cursor:pointer;touch-action:none}
+.pulser:active,.pulser.active{transform:translateY(3px);box-shadow:0 1px 0 #4c1111}
+.probe-display{display:flex;gap:5px;margin-top:3px}
+.probe-display span{width:22px;height:22px;display:grid;place-items:center;background:#222;border-radius:50%;font-size:10px;font-weight:bold;color:#777}
+.probe-display .active-high{background:#e52b24;color:#fff;box-shadow:0 0 8px #f55}
+.probe-display .active-low{background:#42a85b;color:#fff;box-shadow:0 0 8px #5d7}
+.status{font-size:11px;color:#f8f5e9;min-height:16px;margin:8px 2px 0}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
+#wires .hit{pointer-events:stroke;cursor:pointer}
+.footer{max-width:1240px;margin:10px auto 0;font-size:11px;color:#51432d}
+@media(max-width:650px){body{padding:7px}.case{padding:7px}.board{padding:8px}.parts{gap:10px}.rail{gap:15px}.toolbar>*{flex:1 1 auto}.help{flex-basis:100%}.ic-area{gap:10px}.ic{padding:7px 6px}.pin{min-width:17px}}
+</style>
+</head>
+<body>
+<header class="toolbar">
+  <label for="icType"><strong>Add an IC</strong></label>
+  <select id="icType" aria-label="Select IC">
+    <option value="7400">7400 — NAND</option><option value="7402">7402 — NOR</option>
+    <option value="7408">7408 — AND</option><option value="7432">7432 — OR</option>
+    <option value="7486">7486 — XOR</option><option value="7404">7404 — NOT</option>
+  </select>
+  <button id="addIC" class="primary">+ Add IC</button>
+  <button id="undo">Undo wire</button><button id="clear">Clear all wires</button>
+  <button id="referenceToggle" aria-expanded="false">IC Gate Reference</button>
+  <div class="help">Click two holes to connect them. Double-click a wire to remove it. Power each IC: pin 14 → VCC and pin 7 → GND. Click switches to toggle 0/1.</div>
+</header>
+<section class="reference" id="referencePanel" hidden>
+  <h2>IC Gate Reference — components supplied with the kit</h2>
+  <div class="refgrid">
+    <div class="refitem"><b>7400</b> — NAND Gate</div><div class="refitem"><b>7402</b> — NOR Gate</div>
+    <div class="refitem"><b>7408</b> — AND Gate</div><div class="refitem"><b>7432</b> — OR Gate</div>
+    <div class="refitem"><b>7486</b> — XOR Gate</div><div class="refitem"><b>7404</b> — NOT Gate (Inverter)</div>
+  </div>
+</section>
+<main class="case">
+<div class="board" id="board">
+  <section class="section"><h3>OUTPUT SECTION</h3><div class="parts" id="outputs"></div></section>
+  <div class="rail" id="vccRail"><strong>VCC +5V</strong></div>
+  <section class="section"><h3>IC PLACEMENT AREA</h3><div class="ic-area" id="icArea"></div></section>
+  <div class="rail" id="gndRail"><strong>GND 0V</strong></div>
+  <section class="section"><h3>INPUT SECTION — DATA SWITCHES</h3><div class="parts" id="inputs"></div></section>
+  <div class="toolrow">
+    <section class="section"><h3>CLOCK SECTION</h3><div class="parts"><div class="cell"><i class="jack" data-node="CLK" title="Clock output"></i>CLK</div><div class="cell"><button id="clockButton">Run</button><span id="clockState">LOW</span></div></div></section>
+    <section class="section"><h3>LOGIC PROBE</h3><div class="parts"><div class="cell"><i class="jack" data-node="PROBE" title="Probe connection"></i>Probe tip</div><div><div class="probe-display"><span id="probeH">H</span><span id="probeL">L</span></div><div id="probeText" style="font-size:10px;text-align:center">L</div></div></div></section>
+    <section class="section"><h3>PULSER</h3><div class="parts"><div class="cell"><i class="jack" data-node="PULSE">OUT</i>Output</div><button class="pulser" id="pulser" aria-label="Hold to pulse HIGH" title="Hold to output HIGH"></button></div></section>
+  </div>
+  <div class="status" id="status" aria-live="polite">Ready. Add an IC, connect its power pins, then wire a logic circuit.</div>
+  <svg id="wires" aria-label="Jumper wires"></svg>
 </div>
-<div id="icInfo" hidden style="max-width:1150px;margin:0 auto 10px;background:#fff8e8;border:2px solid #a8742e;border-radius:6px;padding:12px;color:#352712">
- <strong style="display:block;margin-bottom:8px">IC reference — six gates available in the kit</strong>
- <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:7px">
-  <div><b>7400</b> — NAND gate</div>
-  <div><b>7402</b> — NOR gate</div>
-  <div><b>7408</b> — AND gate</div>
-  <div><b>7432</b> — OR gate</div>
-  <div><b>7486</b> — XOR gate</div>
-  <div><b>7404</b> — NOT gate (inverter)</div>
- </div>
-</div>
-
-<div class="box"><div id="board">
- <div class="sec"><h4>OUTPUT SECTION</h4><div class="row" id="outs"></div></div>
- <div class="rail" id="vcc"><b>VCC</b></div>
- <div id="ics"></div>
- <div class="rail" id="gnd" style="margin-top:10px"><b>GND</b></div>
- <div class="sec"><h4>INPUT SECTION (data switches)</h4><div class="row" id="ins"></div></div>
- <div class="row" style="gap:12px;align-items:stretch">
-  <div class="sec" style="margin:0"><h4>CLOCK SECTION</h4><div class="row">
-   <div class="cell"><i class="jk" data-k="CLK"></i>1 Hz</div>
-   <div class="cell"><button class="x" id="clkb" style="padding:3px 8px">Run</button>clock</div></div></div>
-  <div class="sec" style="margin:0"><h4>LOGIC PROBE</h4><div class="row">
-   <div class="cell"><i class="jk" data-k="PRB"></i>tip</div>
-   <div class="pb"><b class="h" id="ph">H</b><b class="l" id="pl">L</b></div></div></div>
-  <div class="sec" style="margin:0"><h4>PULSER</h4><div class="row">
-   <div class="cell"><i class="jk" data-k="PUL"></i>out</div>
-   <button class="btnred" id="pul" title="Hold to send a 1"></button></div></div>
- </div>
- <svg id="w"></svg>
-</div></div>
-
+</main>
+<div class="footer">Educational simulator: ideal 0/1 logic model. Real hardware may have propagation delays and electrical limitations not represented here.</div>
 <script>
-const $=s=>document.querySelector(s);
-const NOT=a=>+!a;
-const GATES={
- '7400':{p:[[1,2,3],[4,5,6],[10,9,8],[13,12,11]],f:(a,b)=>+!(a&b),n:'NAND'},
- '7402':{p:[[2,3,1],[5,6,4],[8,9,10],[11,12,13]],f:(a,b)=>+!(a|b),n:'NOR'},
- '7408':{p:[[1,2,3],[4,5,6],[10,9,8],[13,12,11]],f:(a,b)=>a&b,n:'AND'},
- '7432':{p:[[1,2,3],[4,5,6],[10,9,8],[13,12,11]],f:(a,b)=>a|b,n:'OR'},
- '7486':{p:[[1,2,3],[4,5,6],[10,9,8],[13,12,11]],f:(a,b)=>a^b,n:'XOR'},
- '7404':{p:[[1,2],[3,4],[5,6],[9,8],[11,10],[13,12]],f:NOT,n:'NOT'}
+'use strict';
+const $ = s => document.querySelector(s);
+const gateDefs = {
+  '7400':{name:'NAND',groups:[[1,2,3],[4,5,6],[9,10,8],[12,13,11]],fn:(a,b)=>Number(!(a&&b))},
+  '7402':{name:'NOR',groups:[[2,3,1],[5,6,4],[11,12,13],[8,9,10]],fn:(a,b)=>Number(!(a||b))},
+  '7408':{name:'AND',groups:[[1,2,3],[4,5,6],[9,10,8],[12,13,11]],fn:(a,b)=>Number(a&&b)},
+  '7432':{name:'OR',groups:[[1,2,3],[4,5,6],[9,10,8],[12,13,11]],fn:(a,b)=>Number(a||b)},
+  '7486':{name:'XOR',groups:[[1,2,3],[4,5,6],[9,10,8],[12,13,11]],fn:(a,b)=>Number(a!==b)},
+  '7404':{name:'NOT',groups:[[1,2],[3,4],[5,6],[9,8],[11,10],[13,12]],fn:a=>Number(!a)}
 };
-function randomWireColor(){
-  // Make black much more common, with no repeating color sequence.
-  return Math.random() < 0.6 ? '#000000' : '#ff0000';
-}
-let ics=[],wires=[],pending=null,uid=0,sw=Array(8).fill(0),clk=0,pul=0,clkTimer=null;
+// Physical top row is 14..8 (left to right); bottom row 1..7 (left to right).
+// Gate group ordering above follows the standard pin function assignments.
+let chips=[], wires=[], selected=null, nextChip=0, inputs=Array(8).fill(0), clock=0, pulse=0, clockTimer=null;
+let nodeValues = new Map();
 
-const nid=k=>/^VCC/.test(k)?'VCC':/^GND/.test(k)?'GND':k;
-function sim(ics,wires,st,auto){
- const p={};
- const F=x=>{x=nid(x);if(!(x in p))p[x]=x;while(p[x]!==x){p[x]=p[p[x]];x=p[x]}return x};
- wires.forEach(w=>{const a=F(w.a),b=F(w.b);p[a]=b});
- const v={}, set=(k,x)=>{v[F(k)]=x};
- for(let i=0;i<8;i++)set('S'+i,st.sw[i]);
- set('VCC',1);set('GND',0);set('CLK',st.clk);set('PUL',st.pul);
- for(let n=0;n<40;n++){let ch=0;
-  ics.forEach(ic=>{
-   if(!(auto||(F(ic.id+'.14')==F('VCC')&&F(ic.id+'.7')==F('GND'))))return;
-   const g=GATES[ic.type];
-   g.p.forEach(q=>{
-    const ins=q.slice(0,-1).map(i=>{const x=v[F(ic.id+'.'+i)];return x===undefined?1:x});
-    const r=g.f(...ins),o=F(ic.id+'.'+q[q.length-1]);
-    if(v[o]!==r){v[o]=r;ch=1}
-   })});
-  if(!ch)break}
- return{F,read:k=>v[F(k)]};
+function nodeKey(k){if(/^VCC\d+$/.test(k))return 'VCC';if(/^GND\d+$/.test(k))return 'GND';return k;}
+function jack(k,cls=''){return `<i class="jack ${cls}" data-node="${k}" tabindex="0" role="button" aria-label="Connection ${k}"></i>`;}
+function buildBoard(){
+  $('#outputs').innerHTML=Array.from({length:8},(_,i)=>`<div class="cell"><div class="led" id="led${i}"></div>${jack('L'+i)}<input class="name" data-label="L${i}" value="L${i}" maxlength="10" aria-label="Rename output ${i}"></div>`).join('');
+  $('#inputs').innerHTML=Array.from({length:8},(_,i)=>`<div class="cell"><button class="switch" data-switch="${i}" aria-label="Switch S${i}" aria-pressed="false"></button>${jack('S'+i)}<input class="name" data-label="S${i}" value="S${i}" maxlength="10" aria-label="Rename input ${i}"></div>`).join('');
+  $('#vccRail').insertAdjacentHTML('beforeend',Array.from({length:6},(_,i)=>jack('VCC'+(i+1),'vcc')).join(''));
+  $('#gndRail').insertAdjacentHTML('beforeend',Array.from({length:6},(_,i)=>jack('GND'+(i+1),'gnd')).join(''));
 }
-
-const jk=(k,c='')=>`<i class="jk ${c}" data-k="${k}"></i>`;
-function build(){
- $('#outs').innerHTML=[...Array(8)].map((_,i)=>`<div class="cell"><div class="led" id="led${i}"></div>${jk('L'+i)}<input class="nm" data-d="L${i}" value="L${i}" maxlength="10" title="Click to rename"></div>`).join('');
- $('#ins').innerHTML=[...Array(8)].map((_,i)=>`<div class="cell"><button class="sw" data-s="${i}"></button>${jk('S'+i)}<input class="nm" data-d="S${i}" value="S${i}" maxlength="10" title="Click to rename"></div>`).join('');
- $('#vcc').innerHTML+=[1,2,3,4,5,6].map(i=>jk('VCC'+i,'v')).join('');
- $('#gnd').innerHTML+=[1,2,3,4,5,6].map(i=>jk('GND'+i,'g')).join('');
+function renderChips(){
+  $('#icArea').innerHTML=chips.map(ic=>{
+    const top=[14,13,12,11,10,9,8], bottom=[1,2,3,4,5,6,7];
+    const row=arr=>`<div class="icrows">${arr.map(n=>`<div class="pin">${jack(`${ic.id}.${n}`)}<span>${n}</span></div>`).join('')}</div>`;
+    return `<article class="ic" data-ic="${ic.id}">${row(top)}<div class="chip"><span>${ic.type}</span><small>${ic.id}</small></div>${row(bottom)}<button class="remove" data-remove="${ic.id}" aria-label="Remove ${ic.id}">×</button></article>`;
+  }).join('');
 }
-function drawICs(){
- $('#ics').innerHTML=ics.map(ic=>{
-  const top=[14,13,12,11,10,9,8],bot=[1,2,3,4,5,6,7];
-  const r=a=>`<div class="rw">${a.map(n=>`<div class="pin">${n==14||n==7?'':''}${jk(ic.id+'.'+n)}${n}</div>`).join('')}</div>`;
-  return `<div class="ic">${r(top)}<div class="chip"><span>${ic.type}</span><small>${ic.id}</small></div>${r(bot)}<button class="x" data-rm="${ic.id}">×</button></div>`}).join('');
+function addChip(type){chips.push({id:'U'+(++nextChip),type});renderChips();recalculate();say(`${type} added as U${nextChip}.`);}
+function say(msg){$('#status').textContent=msg;}
+function findJack(k){return [...document.querySelectorAll('.jack')].find(e=>e.dataset.node===k);}
+function point(k){
+  const el=findJack(k);if(!el)return null;
+  const br=$('#board').getBoundingClientRect(),r=el.getBoundingClientRect();
+  return {x:r.left+r.width/2-br.left,y:r.top+r.height/2-br.top};
 }
-const pos=k=>{const e=document.querySelector(`[data-k="${k}"]`);if(!e)return null;const b=$('#board').getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left+r.width/2-b.left,y:r.top+r.height/2-b.top}};
-function draw(){
- const b=$('#board'),s=$('#w');
- s.setAttribute('width',b.clientWidth);s.setAttribute('height',b.clientHeight);
- s.innerHTML=wires.map((w,i)=>{
-  const A=pos(w.a),B=pos(w.b);if(!A||!B)return'';
-  const sag=30+Math.hypot(A.x-B.x,A.y-B.y)*.18,d=`M${A.x} ${A.y}C${A.x} ${A.y+sag},${B.x} ${B.y+sag},${B.x} ${B.y}`;
-  return `<path d="${d}" fill="none" stroke="#000a" stroke-width="7" stroke-linecap="round"/>
-  <path d="${d}" fill="none" stroke="${w.c}" stroke-width="4" stroke-linecap="round"/>
-  <path d="${d}" data-i="${i}" fill="none" stroke="transparent" stroke-width="12" style="pointer-events:stroke;cursor:pointer"><title>Double-click to delete</title></path>
-  <circle cx="${A.x}" cy="${A.y}" r="5" fill="${w.c}" stroke="#000"/><circle cx="${B.x}" cy="${B.y}" r="5" fill="${w.c}" stroke="#000"/>`}).join('');
+function renderWires(){
+  const svg=$('#wires'),board=$('#board'),w=board.clientWidth,h=board.clientHeight;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('width',w);svg.setAttribute('height',h);
+  svg.innerHTML=wires.map((wire,i)=>{
+    const a=point(wire.a),b=point(wire.b);if(!a||!b)return '';
+    const dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),bend=Math.max(24,Math.min(110,dist*.2));
+    const sign=dy>=0?1:-1;
+    const d=`M ${a.x} ${a.y} C ${a.x+dx*.12} ${a.y+sign*bend}, ${b.x-dx*.12} ${b.y+sign*bend}, ${b.x} ${b.y}`;
+    return `<path d="${d}" fill="none" stroke="#ffffff55" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${wire.color}" stroke-width="4" stroke-linecap="round"/><path class="hit" data-wire="${i}" d="${d}" fill="none" stroke="transparent" stroke-width="14"/><circle cx="${a.x}" cy="${a.y}" r="4.5" fill="${wire.color}" stroke="#ddd" stroke-width="1"/><circle cx="${b.x}" cy="${b.y}" r="4.5" fill="${wire.color}" stroke="#ddd" stroke-width="1"/>`;
+  }).join('');
 }
-function update(){
- const r=sim(ics,wires,{sw,clk,pul});
- for(let i=0;i<8;i++)$('#led'+i).classList.toggle('on',r.read('L'+i)===1);
- document.querySelectorAll('.sw').forEach((b,i)=>b.classList.toggle('on',!!sw[i]));
- const p=r.read('PRB');$('#ph').classList.toggle('on',p===1);$('#pl').classList.toggle('on',p===0);
- document.querySelectorAll('.jk').forEach(j=>j.classList.toggle('sel',j.dataset.k===pending));
- draw();
+function unionFind(){
+  const parent=new Map();
+  const root=x=>{if(!parent.has(x))parent.set(x,x);let p=parent.get(x);if(p!==x){p=root(p);parent.set(x,p);}return p;};
+  const join=(a,b)=>{a=root(a);b=root(b);if(a!==b)parent.set(a,b);};
+  wires.forEach(w=>join(nodeKey(w.a),nodeKey(w.b)));
+  return root;
+}
+function simulate(){
+  const root=unionFind(), values=new Map();
+  const set=(k,v)=>values.set(root(nodeKey(k)),v);
+  const get=k=>values.get(root(nodeKey(k)));
+  for(let i=0;i<8;i++)set('S'+i,inputs[i]);
+  set('VCC',1);set('GND',0);set('CLK',clock);set('PULSE',pulse);
+  // Iterate to settle cascaded combinational logic. Unpowered ICs are high-impedance.
+  for(let pass=0;pass<Math.max(8,chips.length*8);pass++){
+    let changed=false;
+    for(const ic of chips){
+      if(root(ic.id+'.14')!==root('VCC')||root(ic.id+'.7')!==root('GND'))continue;
+      const def=gateDefs[ic.type];
+      for(const group of def.groups){
+        const outPin=group[group.length-1];
+        const ins=group.slice(0,-1).map(pin=>get(ic.id+'.'+pin));
+        if(ins.some(v=>v===undefined))continue;
+        const result=def.fn(...ins),outRoot=root(ic.id+'.'+outPin);
+        if(values.get(outRoot)!==result){values.set(outRoot,result);changed=true;}
+      }
+    }
+    if(!changed)break;
+  }
+  nodeValues=values;
+  return {read:get,root};
+}
+function recalculate(){
+  const sim=simulate();
+  for(let i=0;i<8;i++)$('#led'+i).classList.toggle('on',sim.read('L'+i)===1);
+  document.querySelectorAll('[data-switch]').forEach(b=>{
+    const i=Number(b.dataset.switch);b.classList.toggle('on',!!inputs[i]);b.setAttribute('aria-pressed',String(!!inputs[i]));
+  });
+  const probe=sim.read('PROBE');$('#probeH').classList.toggle('active-high',probe===1);$('#probeL').classList.toggle('active-low',probe===0);
+  $('#probeText').textContent=probe===1?'H':probe===0?'L':'—';
+  $('#clockState').textContent=clock?'HIGH':'LOW';
+  document.querySelectorAll('.jack').forEach(j=>j.classList.toggle('selected',j.dataset.node===selected));
+  renderWires();
+}
+function newWire(a,b){
+  // Each jumper gets a fresh independent draw: 60% black, 40% red.
+  const color=Math.random()<0.6?'#000000':'#ff0000';
+  wires.push({a,b,color});say(`Connected ${a} to ${b} with a ${color==='#000000'?'black':'red'} wire.`);recalculate();
 }
 $('#board').addEventListener('click',e=>{
- const s=e.target.closest('.sw');if(s){sw[+s.dataset.s]^=1;return update()}
- const x=e.target.closest('[data-rm]');
- if(x){const id=x.dataset.rm;ics=ics.filter(c=>c.id!==id);wires=wires.filter(w=>!w.a.startsWith(id+'.')&&!w.b.startsWith(id+'.'));drawICs();return update()}
- const j=e.target.closest('.jk');if(!j)return;const k=j.dataset.k;
- if(!pending)pending=k;
- else if(pending===k)pending=null;
- else{wires.push({a:pending,b:k,c:randomWireColor()});pending=null}
- update();
+  const sw=e.target.closest('[data-switch]');
+  if(sw){const i=Number(sw.dataset.switch);inputs[i]^=1;recalculate();return;}
+  const rm=e.target.closest('[data-remove]');
+  if(rm){const id=rm.dataset.remove;chips=chips.filter(c=>c.id!==id);wires=wires.filter(w=>!w.a.startsWith(id+'.')&&!w.b.startsWith(id+'.'));if(selected?.startsWith(id+'.'))selected=null;renderChips();recalculate();say(`${id} removed.`);return;}
+  const hole=e.target.closest('.jack');if(!hole)return;
+  const k=hole.dataset.node;
+  if(selected===null){selected=k;recalculate();say(`Selected ${k}. Choose a second connection point.`);}
+  else if(selected===k){selected=null;recalculate();say('Wire selection cancelled.');}
+  else{newWire(selected,k);selected=null;recalculate();}
 });
-$('#w').addEventListener('dblclick',e=>{const i=e.target.dataset.i;if(i!==undefined){wires.splice(+i,1);update()}});
-$('#infoToggle').onclick=()=>{
- const panel=$('#icInfo'),isHidden=panel.hidden;
- panel.hidden=!isHidden;
- $('#infoToggle').setAttribute('aria-expanded',String(isHidden));
- $('#infoToggle').textContent=isHidden?'Hide IC reference':'IC gate reference';
-};
-$('#add').onclick=()=>{ics.push({id:'U'+(++uid),type:$('#type').value});drawICs();update()};
-$('#undo').onclick=()=>{wires.pop();update()};
-$('#clr').onclick=()=>{wires=[];pending=null;update()};
-const pb=$('#pul');
-['mousedown','touchstart'].forEach(ev=>pb.addEventListener(ev,e=>{e.preventDefault();pul=1;update()}));
-['mouseup','mouseleave','touchend'].forEach(ev=>pb.addEventListener(ev,()=>{pul=0;update()}));
-$('#clkb').onclick=()=>{
- if(clkTimer){clearInterval(clkTimer);clkTimer=null;clk=0;$('#clkb').textContent='Run'}
- else{clkTimer=setInterval(()=>{clk^=1;update()},500);$('#clkb').textContent='Stop'}
- update()};
-addEventListener('resize',draw);
-
-build();
-ics.push({id:'U'+(++uid),type:'7400'});ics.push({id:'U'+(++uid),type:'7408'});
-drawICs();update();
-</script></body></html>
+$('#board').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('jack')){e.preventDefault();e.target.click();}});
+$('#wires').addEventListener('dblclick',e=>{const path=e.target.closest('[data-wire]');if(!path)return;const i=Number(path.dataset.wire);wires.splice(i,1);selected=null;recalculate();say('Wire removed.');});
+$('#addIC').addEventListener('click',()=>addChip($('#icType').value));
+$('#undo').addEventListener('click',()=>{if(wires.length){wires.pop();recalculate();say('Most recent wire removed.');}});
+$('#clear').addEventListener('click',()=>{wires=[];selected=null;recalculate();say('All wires cleared.');});
+$('#referenceToggle').addEventListener('click',()=>{const p=$('#referencePanel'),open=p.hidden;p.hidden=!open;$('#referenceToggle').setAttribute('aria-expanded',String(open));});
+$('#pulser').addEventListener('pointerdown',e=>{e.preventDefault();pulse=1;$('#pulser').classList.add('active');recalculate();});
+function releasePulse(){if(pulse){pulse=0;$('#pulser').classList.remove('active');recalculate();}}
+window.addEventListener('pointerup',releasePulse);window.addEventListener('pointercancel',releasePulse);window.addEventListener('blur',releasePulse);
+$('#clockButton').addEventListener('click',()=>{
+  if(clockTimer){clearInterval(clockTimer);clockTimer=null;clock=0;$('#clockButton').textContent='Run';}
+  else{clockTimer=setInterval(()=>{clock^=1;recalculate();},500);$('#clockButton').textContent='Stop';}
+  recalculate();
+});
+document.addEventListener('input',e=>{if(e.target.matches('[data-label]')){const key=e.target.dataset.label;const hole=findJack(key);if(hole)hole.setAttribute('aria-label',`Connection ${e.target.value||key}`);}});
+window.addEventListener('resize',renderWires);
+if('ResizeObserver'in window)new ResizeObserver(renderWires).observe($('#board'));
+buildBoard();
+addChip('7400');addChip('7408');
+recalculate();
+</script>
+</body>
+</html>
